@@ -15,12 +15,23 @@ class GraphicGenerator:
     @staticmethod
     def _load_font(font_name: str, size: int) -> ImageFont.ImageFont:
         """Helper to load system fonts or fallback to default."""
+        is_bold = font_name.lower().endswith("b")
         font_paths = [
             f"C:\\Windows\\Fonts\\{font_name}.ttf",
             f"C:\\Windows\\Fonts\\{font_name.lower()}.ttf",
             f"/usr/share/fonts/truetype/{font_name}.ttf",
-            f"{font_name}.ttf"
+            f"{font_name}.ttf",
         ]
+        if is_bold:
+            font_paths.extend([
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            ])
+        else:
+            font_paths.extend([
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            ])
         for path in font_paths:
             if os.path.exists(path):
                 try:
@@ -127,7 +138,15 @@ class GraphicGenerator:
 
             # MVP Stat highlights
             mvp_stats_str = f"K/D: {mvp.get('kd'):.2f}  •  Avg Kills: {mvp.get('avg_kills')}  •  Total Dmg: {mvp.get('damage'):,}"
-            draw.text((mvp_box_x + 20, mvp_box_y + 114), mvp_stats_str, fill=text_dim, font=font_header)
+            mvp_stats_font = font_header
+            for pt in (16, 15, 14, 13, 12):
+                candidate = cls._load_font("segoeuib", pt)
+                if draw.textlength(mvp_stats_str, font=candidate) <= mvp_box_w - 36:
+                    mvp_stats_font = candidate
+                    break
+            else:
+                mvp_stats_font = cls._load_font("segoeuib", 12)
+            draw.text((mvp_box_x + 20, mvp_box_y + 114), mvp_stats_str, fill=text_dim, font=mvp_stats_font)
 
         # Series Score Showcase Box (Right)
         score_box_x = 490
@@ -163,7 +182,7 @@ class GraphicGenerator:
             ("AVG K", 740, "center"),
             ("AVG D", 830, "center"),
             ("DAMAGE", 940, "right"),
-            ("AVG DMG", 1100, "right"),
+            ("AVG DMG", 1055, "right"),
         ]
 
         # Draw Table Header
@@ -222,7 +241,7 @@ class GraphicGenerator:
             draw.text((940, curr_y + 10), f"{p.get('damage', 0):,}", fill=text_white, font=font_body)
 
             # Avg Damage
-            draw.text((1080, curr_y + 10), f"{p.get('avg_damage', 0):,}", fill=accent_cyan, font=font_bold)
+            draw.text((1055, curr_y + 10), f"{p.get('avg_damage', 0):,}", fill=accent_cyan, font=font_bold)
 
             # Bottom separator line
             draw.line([50, curr_y + row_height, img_width - 50, curr_y + row_height], fill=line_color, width=1)

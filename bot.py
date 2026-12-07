@@ -268,12 +268,18 @@ async def quick_scan(interaction: discord.Interaction, screenshot: discord.Attac
         aggregated = StatsManager.aggregate_series_stats(map_data)
         mvp = aggregated.get("mvp")
 
+        mvp_line = (
+            f"**MVP:** 🌟 **{mvp.get('name')}** (K/D: {mvp.get('kd'):.2f}, Kills: {mvp.get('kills')}, Dmg: {mvp.get('damage'):,})"
+            if mvp
+            else "**MVP:** N/A"
+        )
+
         embed = discord.Embed(
             title=f"📊 Scoreboard Analysis: {result.get('map_name', 'Game 1')}",
             description=(
                 f"**Mode:** {result.get('game_mode', 'Multiplayer')}  |  "
                 f"**Score:** {result.get('team1_name', 'Team 1')} {result.get('team1_score', 0)} - {result.get('team2_score', 0)} {result.get('team2_name', 'Team 2')}\n"
-                f"**MVP:** 🌟 **{mvp.get('name')}** (K/D: {mvp.get('kd'):.2f}, Kills: {mvp.get('kills')}, Dmg: {mvp.get('damage'):,})"
+                f"{mvp_line}"
             ),
             color=discord.Color.gold()
         )
@@ -321,12 +327,18 @@ async def series_summary(interaction: discord.Interaction):
 
         record_str = " vs ".join([f"**{t}** ({w}W)" for t, w in team_wins.items()]) if team_wins else "Completed"
 
+        mvp_line = (
+            f"🌟 **Series MVP:** **{mvp.get('name')}** (K/D: `{mvp.get('kd'):.2f}`, Avg Kills: `{mvp.get('avg_kills')}`, Total Dmg: `{mvp.get('damage'):,}`)\n\n"
+            if mvp
+            else ""
+        )
+
         embed = discord.Embed(
             title=f"🏆 {series_title} - Final Summary",
             description=(
                 f"**Series Result:** {record_str}\n"
                 f"**Total Maps:** {aggregated.get('total_maps')}\n"
-                f"🌟 **Series MVP:** **{mvp.get('name')}** (K/D: `{mvp.get('kd'):.2f}`, Avg Kills: `{mvp.get('avg_kills')}`, Total Dmg: `{mvp.get('damage'):,}`)\n\n"
+                f"{mvp_line}"
                 f"See the attached **infographic card** and **CSV spreadsheet** below!"
             ),
             color=discord.Color.gold()

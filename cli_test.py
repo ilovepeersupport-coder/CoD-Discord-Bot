@@ -65,7 +65,8 @@ async def process_screenshots(image_paths):
     series_result = StatsManager.aggregate_series_stats(maps_data)
 
     mvp = series_result.get("mvp")
-    print(f"\n🌟 SERIES MVP: {mvp.get('name')} | K/D: {mvp.get('kd'):.2f} | Avg Kills: {mvp.get('avg_kills')} | Damage: {mvp.get('damage'):,}")
+    if mvp:
+        print(f"\n🌟 SERIES MVP: {mvp.get('name')} | K/D: {mvp.get('kd'):.2f} | Avg Kills: {mvp.get('avg_kills')} | Damage: {mvp.get('damage'):,}")
 
     print("\n--- PLAYER SERIES AVERAGES ---")
     header = f"{'Player':<16} {'Team':<12} {'Maps':<5} {'K':<4} {'D':<4} {'+/-':<5} {'K/D':<6} {'Avg K':<6} {'Avg D':<6} {'Total Dmg':<10}"

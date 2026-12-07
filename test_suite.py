@@ -124,6 +124,15 @@ class TestCoDStats(unittest.TestCase):
             f.write(csv_content)
         print(f"[Test] Successfully generated 'sample_export.csv' ({len(csv_content)} characters)")
 
+    def test_font_and_empty_series_card(self):
+        from PIL import ImageFont
+        font = GraphicGenerator._load_font("segoeuib", 16)
+        self.assertIsInstance(font, ImageFont.FreeTypeFont)
+
+        empty = StatsManager.aggregate_series_stats([])
+        buf = GraphicGenerator.generate_series_card(empty)
+        self.assertGreater(buf.getbuffer().nbytes, 10000)
+
 
 if __name__ == "__main__":
     unittest.main()
